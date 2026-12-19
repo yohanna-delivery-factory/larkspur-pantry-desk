@@ -84,20 +84,23 @@
   "submit_order"
  ],
  "subject": "payload.ticket_id",
- "notes": "All money values are in integer cents (EUR). Office customer orders require Tomas's approval in #office-orders for refunds and changes. Refunds >= 300.00 EUR require Aoife's approval in #accounts. Complaints and allergy issues must be handed to Roisin. Spoilage claims require photo proof before store credit is issued. Missing items are refunded to the card.",
+ "notes": "All money values are in integer cents (EUR). Office customer orders require Tom\u00e1s's approval in #office-orders for refunds and changes. Refunds >= 300.00 EUR require Aoife's approval in #accounts. Complaints and allergy issues must be handed to R\u00f3is\u00edn. Spoilage claims require photo proof before store credit is issued. Missing items are refunded to the card.",
  "rule_inputs": {
   "R1": [
-   "delivery_day_of_week",
    "ticket_date",
+   "delivery_date",
+   "delivery_day_of_week",
    "tuesday_box_cutoff_hour",
    "thursday_box_cutoff_hour",
    "saturday_box_cutoff_hour"
   ],
   "R2": [
    "ticket_date",
-   "delivery_date"
+   "delivery_date",
+   "delivery_day_of_week"
   ],
   "R3": [
+   "request_type",
    "declared_allergens",
    "requested_meal_allergens"
   ],
@@ -106,14 +109,13 @@
    "requested_meal_allergens"
   ],
   "R5": [
-   "item_price",
-   "order_paid_amount",
-   "order_refunded_amount"
+   "request_type",
+   "item_price"
   ],
   "R6": [
-   "item_price",
+   "request_type",
    "has_photo_proof",
-   "order_credited_amount"
+   "item_price"
   ],
   "R7": [
    "item_price",
@@ -132,6 +134,7 @@
    "request_type"
   ],
   "R11": [
+   "request_type",
    "ticket_date",
    "delivery_date",
    "complaint_window_days"
@@ -139,10 +142,12 @@
   "R12": [
    "ticket_text"
   ],
-  "R13": [],
+  "R13": [
+   "request_type"
+  ],
   "R14": [
    "approval_status",
-   "settlement_status"
+   "order_refunded_amount"
   ]
  },
  "_catalog": [
