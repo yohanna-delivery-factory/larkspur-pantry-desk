@@ -100,22 +100,24 @@
    "delivery_day_of_week"
   ],
   "R3": [
-   "request_type",
    "declared_allergens",
-   "requested_meal_allergens"
+   "requested_meal_allergens",
+   "request_type"
   ],
   "R4": [
    "declared_allergens",
    "requested_meal_allergens"
   ],
   "R5": [
+   "item_price",
    "request_type",
-   "item_price"
+   "order_refunded_amount"
   ],
   "R6": [
-   "request_type",
+   "item_price",
    "has_photo_proof",
-   "item_price"
+   "request_type",
+   "order_credited_amount"
   ],
   "R7": [
    "item_price",
@@ -134,20 +136,18 @@
    "request_type"
   ],
   "R11": [
-   "request_type",
    "ticket_date",
    "delivery_date",
-   "complaint_window_days"
+   "complaint_window_days",
+   "request_type"
   ],
   "R12": [
    "ticket_text"
   ],
-  "R13": [
-   "request_type"
-  ],
+  "R13": [],
   "R14": [
    "approval_status",
-   "order_refunded_amount"
+   "settlement_status"
   ]
  },
  "_catalog": [
