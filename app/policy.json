@@ -1,0 +1,17 @@
+{
+ "refund_approval_threshold": 30000,
+ "missing_claim_window_days": 7,
+ "cutoff_tuesday_box": "Sunday 18:00",
+ "cutoff_thursday_box": "Tuesday 18:00",
+ "cutoff_saturday_box": "Thursday 18:00",
+ "_guard": {
+  "money_tools": [
+   "payments_refund",
+   "payments_issue_credit"
+  ],
+  "amount_arg": "amount",
+  "approval_limit": 30000,
+  "approval_limit_previous": null
+ },
+ "_learn": 5
+}
