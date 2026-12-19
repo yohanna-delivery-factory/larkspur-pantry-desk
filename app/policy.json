@@ -1,5 +1,6 @@
 {
  "refund_approval_threshold": 30000,
+ "missing_item_approval_threshold": 2000,
  "missing_item_claim_window": 7,
  "_guard": {
   "money_tools": [
@@ -9,6 +10,5 @@
   "amount_arg": "amount",
   "approval_limit": 30000,
   "approval_limit_previous": null
- },
- "_learn": 5
+ }
 }
