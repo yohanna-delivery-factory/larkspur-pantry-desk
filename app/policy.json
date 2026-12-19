@@ -1,0 +1,11 @@
+{
+ "_guard": {
+  "money_tools": [
+   "payments_refund",
+   "payments_issue_credit"
+  ],
+  "amount_arg": "amount",
+  "approval_limit": null,
+  "approval_limit_previous": null
+ }
+}

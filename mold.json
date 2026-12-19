@@ -1,0 +1,20 @@
+{
+  "product_id": "larkspur-pantry-desk",
+  "client": "Larkspur Pantry",
+  "request": "Customers write to us to skip, pause, cancel, change addresses, swap meals and complain about missing or spoiled items. Build a box desk that handles these tickets end to end in our systems and keeps the kitchen and accounts right. Talk to the team.",
+  "version": 1,
+  "people": [],
+  "answers": [],
+  "rules": [],
+  "defaults": [],
+  "summary": "Customers write to us to skip, pause, cancel, change addresses, swap meals and complain about missing or spoiled items. Build a box desk that handles these tickets end to end in our systems and keeps the kitchen and accounts right. Talk to the team.",
+  "decisions": [
+    {
+      "decision": "mold built from raw answers",
+      "reason": "model mold failed: mold had no rules"
+    }
+  ],
+  "documents": [],
+  "brief": "{}",
+  "template": "generic"
+}
