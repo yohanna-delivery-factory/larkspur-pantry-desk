@@ -20,7 +20,8 @@
   "payments_remaining": "integer - remaining amount for the order in minor units",
   "subscription_status": "string - status of the subscription, one of: active|paused|cancelled|other",
   "subscription_delivery_day": "string - scheduled delivery day",
-  "approval_status": "string - status of approval request, one of: pending|approved|rejected|none"
+  "approval_status": "string - status of approval request, one of: pending|approved|rejected|none",
+  "item_spoiled_with_photo": "boolean - whether the ticket reports a spoiled item with an attached photo"
  },
  "outcomes": [
   "reply",
@@ -37,22 +38,44 @@
   "file_packing_report",
   "skip"
  ],
- "policy": {},
+ "policy": {
+  "missing_item_approval_threshold": {
+   "value": 2000,
+   "rule": "Refunds for missing items over \u20ac20 need Aoife's approval in #accounts",
+   "unit": "integer cents"
+  }
+ },
  "money_unit": "integer cents",
  "money_tools": [
   "payments_refund",
   "payments_issue_credit"
  ],
  "amount_arg": "amount",
- "approval_limit": null,
- "approval_limit_previous": null,
+ "approval_limit": 2000,
+ "approval_limit_previous": 30000,
  "delivery_kinds": [
   "ticket.created",
   "schedule.packing_report"
  ],
  "subject": "payload.ticket_id",
- "notes": "Handle Larkspur Pantry customer tickets (skip, pause, cancel, change address, swap meals, missing/spoiled items) and file weekly packing reports.",
- "rule_inputs": {},
+ "notes": "Handle Larkspur Pantry customer tickets (skip, pause, cancel, change address, swap meals, missing/spoiled items) and file weekly packing reports. Missing items refund threshold is 20 EUR (2000 cents), requiring Aoife's approval in #accounts. Spoiled items with photos are refunded to card instead of credited. Thursday packing cutoff is Tuesday 12:00.",
+ "rule_inputs": {
+  "R1": [
+   "ticket_text",
+   "order_total",
+   "missing_item_approval_threshold",
+   "approval_status"
+  ],
+  "R2": [
+   "ticket_text",
+   "item_spoiled_with_photo",
+   "payments_paid"
+  ],
+  "R3": [
+   "delivery_kind",
+   "subscription_delivery_day"
+  ]
+ },
  "_catalog": [
   {
    "name": "helpdesk_get_ticket",

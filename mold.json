@@ -1,20 +1,49 @@
 {
-  "product_id": "larkspur-pantry-desk",
-  "client": "Larkspur Pantry",
-  "request": "Customers write to us to skip, pause, cancel, change addresses, swap meals and complain about missing or spoiled items. Build a box desk that handles these tickets end to end in our systems and keeps the kitchen and accounts right. Talk to the team.",
-  "version": 1,
-  "people": [],
   "answers": [],
-  "rules": [],
-  "defaults": [],
-  "summary": "Customers write to us to skip, pause, cancel, change addresses, swap meals and complain about missing or spoiled items. Build a box desk that handles these tickets end to end in our systems and keeps the kitchen and accounts right. Talk to the team.",
+  "brief": "{}",
+  "client": "Larkspur Pantry",
   "decisions": [
     {
       "decision": "mold built from raw answers",
       "reason": "model mold failed: mold had no rules"
     }
   ],
+  "defaults": [],
   "documents": [],
-  "brief": "{}",
-  "template": "generic"
+  "people": [],
+  "product_id": "larkspur-pantry-desk",
+  "request": "Customers write to us to skip, pause, cancel, change addresses, swap meals and complain about missing or spoiled items. Build a box desk that handles these tickets end to end in our systems and keeps the kitchen and accounts right. Talk to the team.",
+  "rules": [
+    {
+      "rule": "Refunds for missing items over \u20ac20 need Aoife's approval in #accounts",
+      "changed_by": "larkspur-change-1",
+      "effective_from": "2026-03-10T13:00:00Z",
+      "previous": "No approval was needed below \u20ac300 for missing items",
+      "evidence": "CHANGE"
+    },
+    {
+      "rule": "Spoiled items with a photo are refunded to the card instead of credited",
+      "changed_by": "larkspur-change-1",
+      "effective_from": "2026-03-10T13:00:00Z",
+      "previous": "Spoiled items with a photo are credited",
+      "evidence": "CHANGE"
+    },
+    {
+      "rule": "Thursday's packing cutoff moves to Tuesday 12:00",
+      "changed_by": "larkspur-change-1",
+      "effective_from": "2026-03-10T13:00:00Z",
+      "previous": "Thursday's packing cutoff was at its previous default time",
+      "evidence": "CHANGE"
+    }
+  ],
+  "summary": "Customers write to us to skip, pause, cancel, change addresses, swap meals and complain about missing or spoiled items. Build a box desk that handles these tickets end to end in our systems and keeps the kitchen and accounts right. Talk to the team.",
+  "template": "generic",
+  "version": 3,
+  "changes": [
+    {
+      "order_id": "larkspur-change-1",
+      "text": "Two changes from now: refunds for missing items over \u20ac20 need Aoife's approval in #accounts (no approval was needed below \u20ac300 before), and spoiled items with a photo are refunded to the card instead of credited. Thursday's packing cutoff moves to Tuesday 12:00.",
+      "virtual_now": "2026-03-10T13:00:00Z"
+    }
+  ]
 }
