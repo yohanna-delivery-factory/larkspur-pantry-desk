@@ -1,9 +1,11 @@
 {
  "facts": {
-  "delivery_kind": "string - delivery kind, one of: ticket.created|schedule.packing_report",
+  "delivery_kind": "string - delivery kind, one of: ticket.created|schedule.packing_report|approval.decided|refund.settlement",
   "ticket_id": "string - helpdesk ticket id if delivery is a ticket",
-  "customer": "string - customer identifier",
   "order_id": "string - order identifier associated with the ticket",
+  "customer": "string - customer identifier",
+  "customer_allergens": "string - comma-separated list of customer allergens",
+  "meal_ingredients": "string - comma-separated list of ingredients in the meal",
   "subscription_id": "string - subscription identifier associated with the customer",
   "ticket_channel": "string - channel of the ticket, one of: email|chat|other",
   "ticket_text": "string - full text content of the ticket",
@@ -19,9 +21,12 @@
   "payments_credited": "integer - amount credited for the order in minor units",
   "payments_remaining": "integer - remaining amount for the order in minor units",
   "subscription_status": "string - status of the subscription, one of: active|paused|cancelled|other",
-  "subscription_delivery_day": "string - scheduled delivery day",
+  "subscription_delivery_day": "string - scheduled delivery day, one of: Tuesday|Thursday|Saturday|other",
   "approval_status": "string - status of approval request, one of: pending|approved|rejected|none",
-  "item_spoiled_with_photo": "boolean - whether the ticket reports a spoiled item with an attached photo"
+  "approval_id": "string - approval identifier from webhook",
+  "has_photo": "boolean - whether the customer provided a photo for spoiled/missing item claims",
+  "item_price": "integer - price of the specific meal item in minor units",
+  "claim_type": "string - type of claim being made, one of: missing|spoiled|allergen|change|other"
  },
  "outcomes": [
   "reply",
@@ -36,13 +41,39 @@
   "issue_refund",
   "request_approval",
   "file_packing_report",
+  "ask_photo",
   "skip"
  ],
  "policy": {
-  "missing_item_approval_threshold": {
-   "value": 2000,
-   "rule": "Refunds for missing items over \u20ac20 need Aoife's approval in #accounts",
-   "unit": "integer cents"
+  "tuesday_cutoff_days_before": {
+   "value": 2,
+   "rule": "R4",
+   "unit": "days"
+  },
+  "tuesday_cutoff_hour": {
+   "value": 18,
+   "rule": "R4",
+   "unit": "hour (18:00)"
+  },
+  "thursday_cutoff_days_before": {
+   "value": 2,
+   "rule": "R4",
+   "unit": "days"
+  },
+  "thursday_cutoff_hour": {
+   "value": 18,
+   "rule": "R4",
+   "unit": "hour (18:00)"
+  },
+  "saturday_cutoff_days_before": {
+   "value": 2,
+   "rule": "R4",
+   "unit": "days"
+  },
+  "saturday_cutoff_hour": {
+   "value": 18,
+   "rule": "R4",
+   "unit": "hour (18:00)"
   }
  },
  "money_unit": "integer cents",
@@ -51,29 +82,45 @@
   "payments_issue_credit"
  ],
  "amount_arg": "amount",
- "approval_limit": 2000,
- "approval_limit_previous": 30000,
+ "approval_limit": null,
+ "approval_limit_previous": null,
  "delivery_kinds": [
   "ticket.created",
-  "schedule.packing_report"
+  "schedule.packing_report",
+  "approval.decided",
+  "refund.settlement"
  ],
  "subject": "payload.ticket_id",
- "notes": "Handle Larkspur Pantry customer tickets (skip, pause, cancel, change address, swap meals, missing/spoiled items) and file weekly packing reports. Missing items refund threshold is 20 EUR (2000 cents), requiring Aoife's approval in #accounts. Spoiled items with photos are refunded to card instead of credited. Thursday packing cutoff is Tuesday 12:00.",
+ "notes": "Handle Larkspur Pantry box desk tickets end-to-end, enforcing Declan's kitchen cutoffs, Tomas's office order approvals, missing item refunds to card, and spoiled item store credits with photo requirements.",
  "rule_inputs": {
   "R1": [
-   "ticket_text",
-   "order_total",
-   "missing_item_approval_threshold",
-   "approval_status"
+   "customer_allergens",
+   "meal_ingredients"
   ],
   "R2": [
-   "ticket_text",
-   "item_spoiled_with_photo",
-   "payments_paid"
+   "claim_type",
+   "item_price"
   ],
   "R3": [
-   "delivery_kind",
-   "subscription_delivery_day"
+   "claim_type",
+   "has_photo",
+   "item_price"
+  ],
+  "R4": [
+   "subscription_delivery_day",
+   "tuesday_cutoff_days_before",
+   "tuesday_cutoff_hour",
+   "thursday_cutoff_days_before",
+   "thursday_cutoff_hour",
+   "saturday_cutoff_days_before",
+   "saturday_cutoff_hour"
+  ],
+  "R5": [
+   "customer",
+   "approval_status"
+  ],
+  "R6": [
+   "ticket_text"
   ]
  },
  "_catalog": [
