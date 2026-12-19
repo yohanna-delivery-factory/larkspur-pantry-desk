@@ -1,0 +1,22 @@
+{
+ "refund_approval_threshold": 30000,
+ "claim_window_days": 7,
+ "cutoff_tuesday_delivery_weekday": 7,
+ "cutoff_tuesday_delivery_hour": 18,
+ "cutoff_thursday_delivery_weekday": 2,
+ "cutoff_thursday_delivery_hour": 18,
+ "cutoff_saturday_delivery_weekday": 4,
+ "cutoff_saturday_delivery_hour": 18,
+ "packing_report_weekday": 1,
+ "packing_report_hour": 9,
+ "_guard": {
+  "money_tools": [
+   "payments_refund",
+   "payments_issue_credit"
+  ],
+  "amount_arg": "amount",
+  "approval_limit": 30000,
+  "approval_limit_previous": null
+ },
+ "_learn": 5
+}
