@@ -79,11 +79,7 @@
    "current_time",
    "request_type"
   ],
-  "R2": [
-   "current_time",
-   "delivery_date",
-   "request_type"
-  ],
+  "R2": [],
   "R3": [
    "delivery_date",
    "current_time",
@@ -92,20 +88,21 @@
   "R4": [
    "ticket_age_days",
    "meal_price",
-   "missing_claim_window_days"
+   "request_type"
   ],
   "R5": [
    "has_photo",
-   "meal_price"
+   "meal_price",
+   "request_type"
   ],
   "R6": [
    "meal_price",
-   "refund_approval_threshold"
+   "approval_status"
   ],
   "R12": [
    "meal_price",
-   "missing_item_approval_threshold",
-   "request_type"
+   "request_type",
+   "approval_status"
   ],
   "R7": [
    "customer_type",
@@ -123,9 +120,7 @@
   "R10": [
    "ticket_text"
   ],
-  "R11": [
-   "request_type"
-  ]
+  "R11": []
  },
  "_catalog": [
   {
