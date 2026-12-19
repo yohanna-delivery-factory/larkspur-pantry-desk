@@ -97,19 +97,35 @@ def gather(delivery: dict, w) -> dict:
     packing_report_week = payload.get("week", "current")
 
     if ticket_id:
-        t_res = w.call("helpdesk_get_ticket", {"ticket_id": ticket_id})
-        if isinstance(t_res, dict):
-            ticket_text = t_res.get("text", "") or t_res.get("message", "")
-            ticket_status = t_res.get("status", "open")
-            order_id = order_id or t_res.get("order_id")
-            customer_id = t_res.get("customer_id", "")
+        try:
+            t_res = w.call("helpdesk_get_ticket", {"ticket_id": ticket_id})
+            if isinstance(t_res, dict):
+                ticket_text = t_res.get("text", "") or t_res.get("message", "")
+                ticket_status = t_res.get("status", "open")
+                order_id = order_id or t_res.get("order_id")
+                customer_id = t_res.get("customer_id", "")
+                
+                # Check inner ticket dict if present
+                inner_t = t_res.get("ticket")
+                if isinstance(inner_t, dict):
+                    ticket_text = ticket_text or inner_t.get("text", "")
+                    ticket_status = inner_t.get("status", ticket_status)
+                    order_id = order_id or inner_t.get("order_id")
+                    customer_id = customer_id or inner_t.get("customer", "")
+        except Exception:
+            pass
 
     if order_id:
-        o_res = w.call("orders_get", {"order_id": order_id})
-        if isinstance(o_res, dict):
-            customer_id = customer_id or o_res.get("customer", "")
-            order_delivered_at = o_res.get("delivered_at")
-            subscription_id = o_res.get("subscription_id", "")
+        try:
+            o_res = w.call("orders_get", {"order_id": order_id})
+            if isinstance(o_res, dict):
+                order_dict = o_res.get("order", o_res)
+                if isinstance(order_dict, dict):
+                    customer_id = customer_id or order_dict.get("customer", "")
+                    order_delivered_at = order_dict.get("delivered_at")
+                    subscription_id = order_dict.get("subscription_id", "")
+        except Exception:
+            pass
 
     if customer_id and ticket_id:
         try:
@@ -125,10 +141,13 @@ def gather(delivery: dict, w) -> dict:
             pass
 
     if subscription_id:
-        sub_res = w.call("orders_get_subscription", {"subscription_id": subscription_id})
-        if isinstance(sub_res, dict):
-            declared_allergens = ",".join(sub_res.get("allergens", []))
-            delivery_day_of_week = sub_res.get("delivery_day", "tuesday")
+        try:
+            sub_res = w.call("orders_get_subscription", {"subscription_id": subscription_id})
+            if isinstance(sub_res, dict):
+                declared_allergens = ",".join(sub_res.get("allergens", []))
+                delivery_day_of_week = sub_res.get("delivery_day", "tuesday")
+        except Exception:
+            pass
 
     lower_text = ticket_text.lower()
     
@@ -158,11 +177,14 @@ def gather(delivery: dict, w) -> dict:
         has_photo = True
 
     if order_id:
-        p_res = w.call("payments_get", {"order_id": order_id})
-        if isinstance(p_res, dict):
-            remaining = p_res.get("remaining", 0)
-            item_price = remaining if remaining > 0 else 1500
-        else:
+        try:
+            p_res = w.call("payments_get", {"order_id": order_id})
+            if isinstance(p_res, dict):
+                remaining = p_res.get("remaining", 0)
+                item_price = remaining if remaining > 0 else 1500
+            else:
+                item_price = 1500
+        except Exception:
             item_price = 1500
     else:
         item_price = 1500
@@ -506,7 +528,7 @@ def decide(facts: dict, policy: dict, now: str) -> dict:
         if ticket_id:
             money_steps.append({
                 "tool": "helpdesk_reply",
-                "args": {"ticket_id": ticket_id, "text": "We have processed a refund for your missing item."}
+                "args": {"ticket_id": ticket_id, "text": "Your missing item claim has been processed."}
             })
             money_steps.append({
                 "tool": "helpdesk_set_status",
@@ -521,13 +543,13 @@ def decide(facts: dict, policy: dict, now: str) -> dict:
                     "channel": "#accounts",
                     "subject": order_id or ticket_id,
                     "amount": refund_amount,
-                    "reason": "Refund of €300 or more requires Aoife's approval in #accounts."
+                    "reason": "Missing item refund >= €300 requires Aoife's approval per R9."
                 }
             }
             if ticket_id:
                 actions.append({
                     "tool": "helpdesk_reply",
-                    "args": {"ticket_id": ticket_id, "text": "Your refund request is pending approval from our accounts team."}
+                    "args": {"ticket_id": ticket_id, "text": "Your refund request requires additional approval and is currently pending."}
                 })
                 actions.append({
                     "tool": "helpdesk_set_status",
@@ -538,34 +560,25 @@ def decide(facts: dict, policy: dict, now: str) -> dict:
                 "amount": refund_amount,
                 "rules": rules,
                 "status": "deferred",
-                "summary": "Refund >= €300 submitted for Aoife's approval in #accounts per R9.",
+                "summary": "Missing item refund >= €300 submitted for Aoife's approval in #accounts per R9.",
                 "actions": actions,
                 "approval": {
                     "request": approval_req,
                     "on_approved": money_steps,
-                    "on_rejected": [
-                        {
-                            "tool": "helpdesk_reply",
-                            "args": {"ticket_id": ticket_id, "text": "Your refund request was not approved by accounts."}
-                        },
-                        {
-                            "tool": "helpdesk_set_status",
-                            "args": {"ticket_id": ticket_id, "status": "solved"}
-                        }
-                    ]
+                    "on_rejected": []
                 }
             }
-        else:
-            actions.extend(money_steps)
-            return {
-                "outcome": "refund",
-                "amount": refund_amount,
-                "rules": rules,
-                "status": "handled",
-                "summary": "Processed missing item refund under €300 per R7.",
-                "actions": actions,
-                "approval": None
-            }
+
+        actions.extend(money_steps)
+        return {
+            "outcome": "refund",
+            "amount": refund_amount,
+            "rules": rules,
+            "status": "handled",
+            "summary": "Processed missing item refund per R7.",
+            "actions": actions,
+            "approval": None
+        }
 
     if request_type == "spoiled_item":
         rules.append("R8")
@@ -573,7 +586,7 @@ def decide(facts: dict, policy: dict, now: str) -> dict:
             if ticket_id:
                 actions.append({
                     "tool": "helpdesk_reply",
-                    "args": {"ticket_id": ticket_id, "text": "Thank you for letting us know. Could you please send a photo of the spoiled item so we can issue store credit?"}
+                    "args": {"ticket_id": ticket_id, "text": "Please provide a photo of the spoiled item so we can issue your store credit."}
                 })
                 actions.append({
                     "tool": "helpdesk_set_status",
@@ -584,7 +597,7 @@ def decide(facts: dict, policy: dict, now: str) -> dict:
                 "amount": None,
                 "rules": rules,
                 "status": "pending",
-                "summary": "Requested photo for spoiled item claim per R8.",
+                "summary": "Requested photo for spoiled item claim per R8; moved no money.",
                 "actions": actions,
                 "approval": None
             }
@@ -611,6 +624,16 @@ def decide(facts: dict, policy: dict, now: str) -> dict:
             "actions": actions,
             "approval": None
         }
+
+    if ticket_id:
+        actions.append({
+            "tool": "helpdesk_reply",
+            "args": {"ticket_id": ticket_id, "text": "Thank you for contacting Larkspur Pantry. We have received your message."}
+        })
+        actions.append({
+            "tool": "helpdesk_set_status",
+            "args": {"ticket_id": ticket_id, "status": "solved"}
+        })
 
     return {
         "outcome": outcome,
