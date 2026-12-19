@@ -16,6 +16,5 @@
   "amount_arg": "amount",
   "approval_limit": 30000,
   "approval_limit_previous": null
- },
- "_learn": 5
+ }
 }
