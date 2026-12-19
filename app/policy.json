@@ -1,16 +1,19 @@
 {
+ "tuesday_box_cutoff": 1080,
+ "thursday_box_cutoff": 1080,
+ "saturday_box_cutoff": 1080,
  "approval_threshold_refund": 30000,
  "complaint_window_days": 7,
- "tuesday_box_cutoff_hour": 1800,
- "thursday_box_cutoff_hour": 1800,
- "saturday_box_cutoff_hour": 1800,
+ "approval_channel_accounts": "#accounts",
+ "approval_channel_office": "#office-orders",
+ "reply_signature": "The Larkspur Pantry team",
  "_guard": {
   "money_tools": [
    "payments_refund",
    "payments_issue_credit"
   ],
   "amount_arg": "amount",
-  "approval_limit": 30000,
+  "approval_limit": null,
   "approval_limit_previous": null
  }
 }
