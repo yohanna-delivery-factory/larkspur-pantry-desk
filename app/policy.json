@@ -2,13 +2,13 @@
  "approval_threshold_refund": 30000,
  "approval_threshold_missing_item_refund": 2000,
  "complaint_window_days": 7,
- "tuesday_box_cutoff_hour": 1800,
- "thursday_box_cutoff_hour": 1200,
- "saturday_box_cutoff_hour": 1800,
+ "tuesday_box_cutoff": "Sunday 18:00",
+ "thursday_box_cutoff": "Tuesday 12:00",
+ "saturday_box_cutoff": "Thursday 18:00",
+ "packing_report_time": "Monday 09:00",
  "_guard": {
   "money_tools": [
-   "payments_refund",
-   "payments_issue_credit"
+   "payments_refund"
   ],
   "amount_arg": "amount",
   "approval_limit": 30000,

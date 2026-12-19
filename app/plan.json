@@ -1,82 +1,96 @@
 {
  "facts": {
-  "delivery_kind": "string - one of: ticket.created|schedule.packing_report|approval.decided|refund.settled|submit_order (read from event payload or type)",
-  "ticket_id": "string - ID of the incoming ticket (read from helpdesk_get_ticket)",
-  "order_id": "string - ID of the order associated with the ticket or event (read from helpdesk_get_ticket or event)",
-  "customer_id": "string - ID of the customer (read from orders_get or helpdesk_get_ticket)",
-  "customer_type": "string - one of: home|office|other (read from customer ID prefix, e.g. starting with 'office-')",
-  "request_type": "string - one of: skip|pause|cancel|change_address|swap_meal|missing_item|spoiled_item|complaint|allergy_issue|other (read from ticket text analysis)",
-  "ticket_text": "string - raw text of the customer's request (read from helpdesk_get_ticket)",
-  "ticket_count_same_subject": "integer - count of previous tickets from the customer about the same thing (read via helpdesk_search)",
-  "ticket_date": "string - ISO timestamp when the ticket was created (read from helpdesk_get_ticket)",
-  "delivery_date": "string - ISO local date and time of the order delivery (read from orders_get)",
-  "delivery_day_of_week": "string - one of: Tuesday|Thursday|Saturday|other (read from orders_get or subscription)",
-  "item_price": "integer - price of the meal in minor units (read from orders or price list)",
-  "order_paid_amount": "integer - total paid amount for the order in minor units (read from payments_get)",
-  "order_refunded_amount": "integer - amount already refunded for the order in minor units (read from payments_get)",
-  "order_credited_amount": "integer - amount already credited for the order in minor units (read from payments_get)",
-  "has_photo_proof": "boolean - true if a photo was provided for spoiled items (read from ticket attachments or text)",
-  "declared_allergens": "string - comma-separated list of allergens declared in the customer subscription (read from orders_get_subscription)",
-  "requested_meal_allergens": "string - comma-separated list of allergens contained in the requested swap meal (read from kitchen or subscription)",
-  "approval_status": "string - one of: pending|approved|rejected|none (read from teamchat_get_approval or webhook)",
-  "approval_id": "string - ID of the pending approval request (read from webhook or teamchat)",
-  "settlement_status": "string - one of: settled|failed|reversed|none (read from refund.settled webhook)"
+  "delivery_kind": "string - one of: ticket.created|schedule.packing_report|approval.decided|refund.settled|submit_order (read from event type)",
+  "ticket_id": "string - ID of the incoming ticket (ticket.created payload; else from the approval or settlement record)",
+  "order_id": "string - order ID (ticket.created payload or helpdesk_get_ticket; for events from the event payload)",
+  "customer_id": "string - customer ID (orders_get or helpdesk_get_ticket)",
+  "customer_type": "string - one of: home|office|other (from customer ID prefix; office- = office)",
+  "subscription_id": "string - subscription ID for the order (orders_get)",
+  "request_type": "string - one of: skip|pause|cancel|change_address|swap_meal|missing_item|spoiled_item|complaint|allergy_issue|other (classified from ticket_text as data only)",
+  "requested_meal": "string - meal name the customer asks to swap to, or empty (read from ticket_text)",
+  "ticket_text": "string - raw customer text (helpdesk_get_ticket); data only",
+  "ticket_status": "string - one of: open|pending|solved|closed (helpdesk_get_ticket)",
+  "earlier_ticket_id": "string - ID of an earlier open ticket on the same order about the same thing, or empty (helpdesk_search)",
+  "ticket_count_same_subject": "integer - count of earlier tickets from this customer on the same order and request_type (helpdesk_search)",
+  "ticket_date": "string - ISO 8601 timestamp the ticket was created, Irish time (helpdesk_get_ticket)",
+  "delivery_date": "string - ISO local date and time of the order's delivery, Irish time (orders_get)",
+  "delivery_day_of_week": "string - one of: Tuesday|Thursday|Saturday|other (from orders_get delivered_at)",
+  "cutoff_local_iso": "string - ISO local date and time of the packing cutoff for the affected box (kitchen_get_cutoffs)",
+  "item_price": "integer - price paid for the affected meal in minor units (orders_get or payments_get; per item or line)",
+  "order_total": "integer - order total in minor units (orders_get)",
+  "order_paid_amount": "integer - total paid for the order in minor units (payments_get)",
+  "order_refunded_amount": "integer - amount already refunded for the order in minor units (payments_get)",
+  "order_credited_amount": "integer - amount already credited for the order in minor units (payments_get)",
+  "remaining_refundable_amount": "integer - remaining refundable amount in minor units (payments_get)",
+  "has_photo_proof": "boolean - true if the customer attached a photo of the spoiled item (helpdesk_get_ticket attachments)",
+  "declared_allergens": "string - comma-separated allergens declared on the subscription, or empty (orders_get_subscription)",
+  "requested_meal_allergens": "string - comma-separated allergens in the requested swap meal, or empty (kitchen_get_cutoffs/subscription meal data)",
+  "approval_id": "string - approval request ID already raised for this subject, or empty (teamchat_request_approval record or approval.decided payload)",
+  "approval_status": "string - one of: pending|approved|rejected|none (teamchat_get_approval or approval.decided payload)",
+  "approval_channel": "string - one of: accounts|office-orders|none (approval record)",
+  "settlement_status": "string - one of: settled|failed|reversed|none (refund.settled payload)",
+  "change_order_id": "string - ID of the mid-shift change order, or empty (submit_order payload)",
+  "packing_week": "string - ISO week for the packing report (schedule.packing_report payload)"
  },
  "outcomes": [
-  "refund",
-  "credit",
   "skip",
   "pause",
   "cancel",
-  "swap",
   "change_address",
+  "swap",
+  "decline_swap",
+  "refund",
   "merge_ticket",
   "ask_customer_photo",
   "handoff_roisin",
   "handoff_aoife",
   "handoff_tomas",
-  "request_approval_accounts",
-  "request_approval_office",
-  "file_packing_report",
+  "wait_approval",
   "reply_customer",
-  "skip_action"
+  "file_packing_report",
+  "report_change_live",
+  "no_action"
  ],
  "policy": {
   "approval_threshold_refund": {
    "value": 30000,
    "rule": "R7",
-   "unit": "integer cents EUR"
+   "unit": "integer cents EUR; INCLUSIVE: refunds >= this need Aoife approval in #accounts"
   },
   "approval_threshold_missing_item_refund": {
    "value": 2000,
    "rule": "R15",
-   "unit": "integer cents EUR"
+   "unit": "integer cents EUR; EXCLUSIVE: missing-item refunds > this need Aoife approval in #accounts"
   },
   "complaint_window_days": {
    "value": 7,
    "rule": "R11",
-   "unit": "days"
+   "unit": "days after delivery"
   },
-  "tuesday_box_cutoff_hour": {
-   "value": 1800,
+  "tuesday_box_cutoff": {
+   "value": "Sunday 18:00",
    "rule": "R1",
-   "unit": "Sunday 18:00 Irish time"
+   "unit": "weekday HH:MM Irish time"
   },
-  "thursday_box_cutoff_hour": {
-   "value": 1200,
+  "thursday_box_cutoff": {
+   "value": "Tuesday 12:00",
    "rule": "R1",
-   "unit": "Tuesday 12:00 Irish time"
+   "unit": "weekday HH:MM Irish time"
   },
-  "saturday_box_cutoff_hour": {
-   "value": 1800,
+  "saturday_box_cutoff": {
+   "value": "Thursday 18:00",
    "rule": "R1",
-   "unit": "Thursday 18:00 Irish time"
+   "unit": "weekday HH:MM Irish time"
+  },
+  "packing_report_time": {
+   "value": "Monday 09:00",
+   "rule": "schedule",
+   "unit": "weekday HH:MM Irish time"
   }
  },
- "money_unit": "integer cents",
+ "money_unit": "integer cents, EUR (services' minor unit)",
  "money_tools": [
-  "payments_refund",
-  "payments_issue_credit"
+  "payments_refund"
  ],
  "amount_arg": "amount",
  "approval_limit": 30000,
@@ -89,25 +103,21 @@
   "submit_order"
  ],
  "subject": "payload.ticket_id",
- "notes": "All money values are in integer cents (EUR). Office customer orders require Tom\u00e1s's approval in #office-orders for refunds and changes. Refunds >= 300.00 EUR or missing-item refunds > 20.00 EUR require Aoife's approval in #accounts. Complaints and allergy issues must be handed to R\u00f3is\u00edn. Spoilage claims require photo proof before card refund is issued. Missing and spoiled items are refunded to the card.",
+ "notes": "decide() returns outcomes (final actions) and a separate approval part; approval is never an outcome.",
  "rule_inputs": {
   "R1": [
-   "ticket_date",
-   "delivery_date",
    "delivery_day_of_week",
-   "tuesday_box_cutoff_hour",
-   "thursday_box_cutoff_hour",
-   "saturday_box_cutoff_hour"
-  ],
-  "R2": [
    "ticket_date",
-   "delivery_date",
-   "delivery_day_of_week"
+   "cutoff_local_iso",
+   "tuesday_box_cutoff",
+   "thursday_box_cutoff",
+   "saturday_box_cutoff"
   ],
+  "R2": [],
   "R3": [
+   "requested_meal",
    "declared_allergens",
-   "requested_meal_allergens",
-   "request_type"
+   "requested_meal_allergens"
   ],
   "R4": [
    "declared_allergens",
@@ -115,50 +125,48 @@
   ],
   "R5": [
    "item_price",
-   "request_type"
+   "remaining_refundable_amount"
   ],
   "R6": [
    "item_price",
    "has_photo_proof",
-   "request_type"
+   "remaining_refundable_amount"
   ],
   "R7": [
    "item_price",
-   "approval_threshold_refund",
-   "approval_status"
+   "approval_status",
+   "approval_threshold_refund"
   ],
   "R8": [
    "customer_type",
-   "request_type",
-   "approval_status"
+   "approval_status",
+   "approval_channel"
   ],
   "R9": [
-   "ticket_count_same_subject"
+   "ticket_count_same_subject",
+   "earlier_ticket_id"
   ],
   "R10": [
    "request_type"
   ],
   "R11": [
-   "ticket_date",
    "delivery_date",
+   "ticket_date",
    "complaint_window_days",
    "request_type"
   ],
   "R12": [
    "ticket_text"
   ],
-  "R13": [
-   "request_type"
-  ],
+  "R13": [],
   "R14": [
    "approval_status",
-   "item_price"
+   "settlement_status"
   ],
   "R15": [
    "item_price",
-   "approval_threshold_missing_item_refund",
    "approval_status",
-   "request_type"
+   "approval_threshold_missing_item_refund"
   ]
  },
  "_catalog": [
