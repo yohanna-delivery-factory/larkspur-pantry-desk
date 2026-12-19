@@ -87,23 +87,24 @@
   "R1": [
    "subscription_allergens",
    "meal_allergens",
-   "subscription_meals",
-   "meal_name"
+   "meal_name",
+   "subscription_meals"
   ],
   "R2": [
    "subscription_delivery_day",
    "current_time",
-   "order_delivered_at",
    "tuesday_cutoff_hour",
    "thursday_cutoff_hour",
    "saturday_cutoff_hour"
   ],
   "R3": [
-   "meal_price"
+   "meal_price",
+   "customer_text"
   ],
   "R4": [
    "meal_price",
-   "has_photo"
+   "has_photo",
+   "customer_text"
   ],
   "R5": [
    "ticket_reply_count",
