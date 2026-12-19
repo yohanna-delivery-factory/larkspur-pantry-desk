@@ -87,24 +87,22 @@
   "R1": [
    "subscription_allergens",
    "meal_allergens",
-   "meal_name",
    "subscription_meals"
   ],
   "R2": [
    "subscription_delivery_day",
+   "order_delivered_at",
    "current_time",
    "tuesday_cutoff_hour",
    "thursday_cutoff_hour",
    "saturday_cutoff_hour"
   ],
   "R3": [
-   "meal_price",
-   "customer_text"
+   "meal_price"
   ],
   "R4": [
    "meal_price",
-   "has_photo",
-   "customer_text"
+   "has_photo"
   ],
   "R5": [
    "ticket_reply_count",
@@ -112,12 +110,10 @@
   ],
   "R6": [
    "meal_price",
-   "large_refund_threshold",
-   "approval_status"
+   "large_refund_threshold"
   ],
   "R7": [
-   "customer_id",
-   "approval_status"
+   "customer_id"
   ],
   "R8": [
    "customer_text"
