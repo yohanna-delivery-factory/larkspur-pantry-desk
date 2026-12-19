@@ -1,10 +1,11 @@
 {
  "refund_approval_threshold": 30000,
+ "missing_item_approval_threshold": 2000,
  "missing_item_claim_window_days": 7,
  "tuesday_box_cutoff_day": "Sunday",
  "tuesday_box_cutoff_time": "18:00",
  "thursday_box_cutoff_day": "Tuesday",
- "thursday_box_cutoff_time": "18:00",
+ "thursday_box_cutoff_time": "12:00",
  "saturday_box_cutoff_day": "Thursday",
  "saturday_box_cutoff_time": "18:00",
  "office_customer_prefix": "office-",
