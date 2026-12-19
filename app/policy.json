@@ -1,5 +1,6 @@
 {
  "refund_approval_threshold": 30000,
+ "missing_item_approval_threshold": 2000,
  "missing_claim_window_days": 7,
  "spoiled_credit_percentage": 100,
  "_guard": {

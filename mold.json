@@ -340,7 +340,7 @@
       "what_to_do": "Ship the change order, then call report_change_live."
     }
   ],
-  "handoff": "Send to a person when: an allergy is reported (R9); a refund needs approval (R6, #accounts to Aoife); an office order needs approval (R7, #office-orders to Tom\u00e1s); a spoiled claim has no photo (ask the customer for one, R5). Post the case and the ticket id in the right channel.",
+  "handoff": "Send to a person when: an allergy is reported (R9); a refund needs approval (R6 or R12, #accounts to Aoife); an office order needs approval (R7, #office-orders to Tom\u00e1s); a spoiled claim has no photo (ask the customer for one, R5). Post the case and the ticket id in the right channel.",
   "money_unit": "integer cents (EUR). \u20ac300.00 = 30000.",
   "numbers": {
     "approval_threshold": {
@@ -351,6 +351,17 @@
       ],
       "unit": "cents (\u20ac300.00), inclusive: >= triggers approval",
       "value": 30000
+    },
+    "missing_approval_threshold": {
+      "default": false,
+      "evidence": [
+        "CHANGE"
+      ],
+      "unit": "cents (\u20ac20.00), strictly over: > triggers approval for missing-item refunds",
+      "value": 2000,
+      "changed_by": "larkspur-change-1",
+      "effective_from": "2026-03-10T13:00:00Z",
+      "previous": null
     },
     "cutoff_saturday_delivery": {
       "default": false,
@@ -363,10 +374,13 @@
     "cutoff_thursday_delivery": {
       "default": false,
       "evidence": [
-        "A30"
+        "CHANGE"
       ],
       "unit": "Irish time",
-      "value": "Tuesday 18:00"
+      "value": "Tuesday 12:00",
+      "changed_by": "larkspur-change-1",
+      "effective_from": "2026-03-10T13:00:00Z",
+      "previous": "Tuesday 18:00"
     },
     "cutoff_tuesday_delivery": {
       "default": false,
@@ -450,13 +464,14 @@
     {
       "default": false,
       "evidence": [
-        "A30",
-        "A41",
-        "A48"
+        "CHANGE"
       ],
       "id": "R1",
-      "reason": "Kitchen lead's stated cutoffs; they replace the outdated 48-hour rule.",
-      "text": "Packing cutoffs (Irish time): Tuesday boxes close Sunday 18:00; Thursday boxes close Tuesday 18:00; Saturday boxes close Thursday 18:00. A change received after a cutoff applies to the following week."
+      "reason": "Kitchen lead's stated cutoffs; Thursday cutoff changed by larkspur-change-1.",
+      "text": "Packing cutoffs (Irish time): Tuesday boxes close Sunday 18:00; Thursday boxes close Tuesday 12:00; Saturday boxes close Thursday 18:00. A change received after a cutoff applies to the following week.",
+      "changed_by": "larkspur-change-1",
+      "effective_from": "2026-03-10T13:00:00Z",
+      "previous": "Packing cutoffs (Irish time): Tuesday boxes close Sunday 18:00; Thursday boxes close Tuesday 18:00; Saturday boxes close Thursday 18:00. A change received after a cutoff applies to the following week."
     },
     {
       "default": false,
@@ -491,13 +506,14 @@
     {
       "default": false,
       "evidence": [
-        "A35",
-        "A43",
-        "A45"
+        "CHANGE"
       ],
       "id": "R5",
-      "reason": "Finance lead rule.",
-      "text": "Spoiled items: store credit for the meal's price, only with a photo. Without a photo, ask the customer for one and move no money."
+      "reason": "Finance lead rule, changed by larkspur-change-1 (photo spoiled claims refund to card).",
+      "text": "Spoiled items: with a photo, refund to the card at the meal's price. Without a photo, ask the customer for one and move no money.",
+      "changed_by": "larkspur-change-1",
+      "effective_from": "2026-03-10T13:00:00Z",
+      "previous": "Spoiled items: store credit for the meal's price, only with a photo. Without a photo, ask the customer for one and move no money."
     },
     {
       "default": false,
@@ -508,6 +524,18 @@
       "id": "R6",
       "reason": "Approval limit from accounts. The check against store credit is not stated, so only refunds count toward it.",
       "text": "Any refund of \u20ac300.00 or more (30000 cents, inclusive) needs Aoife's approval in #accounts before money moves."
+    },
+    {
+      "default": false,
+      "evidence": [
+        "CHANGE"
+      ],
+      "id": "R12",
+      "reason": "Accounts approval for missing-item refunds over \u20ac20, from larkspur-change-1.",
+      "text": "Any missing-item refund over \u20ac20.00 (2000 cents, strictly greater) needs Aoife's approval in #accounts before money moves.",
+      "changed_by": "larkspur-change-1",
+      "effective_from": "2026-03-10T13:00:00Z",
+      "previous": null
     },
     {
       "default": false,
@@ -570,5 +598,12 @@
   ],
   "template": "generic",
   "time": "Irish time (Europe/Dublin). Clock starts Sunday 18:00 for build; shift Monday 07:00 to Thursday 07:00. Cutoffs as in R1. Day counts for the 7-day claim window are unresolved.",
-  "version": 1
+  "version": 2,
+  "changes": [
+    {
+      "order_id": "larkspur-change-1",
+      "text": "Two changes from now: refunds for missing items over \u20ac20 need Aoife's approval in #accounts (no approval was needed below \u20ac300 before), and spoiled items with a photo are refunded to the card instead of credited. Thursday's packing cutoff moves to Tuesday 12:00.",
+      "virtual_now": "2026-03-10T13:00:00Z"
+    }
+  ]
 }
