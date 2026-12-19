@@ -1,15 +1,15 @@
 {
  "tuesday_cutoff_hour": 18,
- "thursday_cutoff_hour": 18,
+ "thursday_cutoff_hour": 12,
  "saturday_cutoff_hour": 18,
- "large_refund_threshold": 30000,
+ "large_refund_threshold": 2000,
  "_guard": {
   "money_tools": [
    "payments_refund",
    "payments_issue_credit"
   ],
   "amount_arg": "amount",
-  "approval_limit": 30000,
-  "approval_limit_previous": null
+  "approval_limit": 2000,
+  "approval_limit_previous": 30000
  }
 }
